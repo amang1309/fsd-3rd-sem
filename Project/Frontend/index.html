@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Stats Bar */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    /* Builder Panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge-counter {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .row-student {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .row-subject {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    input:disabled {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Draft Subject Chips */
+    .draft-list {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .panel-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* Search Bar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input {
+      max-width: 340px;
+    }
+
+    /* Student Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .student-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .student-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .student-roll {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .avg-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+
+    .subject-row {
+      margin-bottom: 10px;
+    }
+
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      grid-column: 1 / -1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .row-student,
+      .row-subject {
+        grid-template-columns: 1fr;
+      }
+      .row-subject .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Student Attendance Dashboard</h1>
+      <p>Enter student details once, add 6 subjects with attendance, and save their card.</p>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Student Cards</div>
+        <div class="stat-value" id="statStudents">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Class Avg Attendance</div>
+        <div class="stat-value" id="statAvg">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Below 75% (At Risk)</div>
+        <div class="stat-value" id="statLow">0</div>
+      </div>
+    </section>
+
+    <!-- Student Card Builder -->
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Create New Student Card</h2>
+        <span class="badge-counter" id="subjectCounter">Subjects Added: 0 / 6</span>
+      </div>
+
+      <div class="row-student">
+        <div class="field">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="e.g., Aman Gurnani" />
+        </div>
+        <div class="field">
+          <label for="studentRoll">Roll No</label>
+          <input type="text" id="studentRoll" placeholder="e.g., 2500321540015" />
+        </div>
+      </div>
+
+      <div class="row-subject">
+        <div class="field">
+          <label for="subjectName">Subject Name</label>
+          <input type="text" id="subjectName" placeholder="e.g., Data Structures" />
+        </div>
+        <div class="field">
+          <label for="subjectAttendance">Attendance (%)</label>
+          <input type="number" id="subjectAttendance" min="0" max="100" placeholder="0 - 100" />
+        </div>
+        <button class="btn btn-primary" id="addSubjectBtn">+ Add Subject</button>
+      </div>
+
+      <div class="draft-list" id="draftList"></div>
+
+      <div class="panel-actions">
+        <button class="btn btn-ghost" id="resetDraftBtn">Reset Form</button>
+        <button class="btn btn-success" id="saveCardBtn" disabled>Save Student Card</button>
+      </div>
+    </section>
+
+    <!-- Search + Cards Grid -->
+    <div class="toolbar">
+      <h2 style="font-size: 1.2rem; font-weight: 800;">Student Cards</h2>
+      <input type="text" id="searchInput" placeholder="Search by name or roll no..." />
+    </div>
+
+    <section class="cards-grid" id="cardsGrid">
+      <div class="empty-state">Loading student cards...</div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // IMPORTANT: Replace this with your live Vercel Backend URL if different
+    const API_URL = "https://3rd-sem-project-rho.vercel.app/api/students";
+
+    let draftSubjects = [];
+    let allStudents = [];
+
+    const nameInput = document.getElementById('studentName');
+    const rollInput = document.getElementById('studentRoll');
+    const subjectNameInput = document.getElementById('subjectName');
+    const subjectAttInput = document.getElementById('subjectAttendance');
+    const addSubjectBtn = document.getElementById('addSubjectBtn');
+    const saveCardBtn = document.getElementById('saveCardBtn');
+    const resetDraftBtn = document.getElementById('resetDraftBtn');
+    const draftList = document.getElementById('draftList');
+    const subjectCounter = document.getElementById('subjectCounter');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    function getStatusClass(pct) {
+      if (pct >= 75) return { pill: 'pill-green', color: '#16a34a' };
+      if (pct >= 60) return { pill: 'pill-amber', color: '#d97706' };
+      return { pill: 'pill-red', color: '#dc2626' };
+    }
+
+    function updateDraftUI() {
+      const count = draftSubjects.length;
+      subjectCounter.textContent = `Subjects Added: ${count} / 6`;
+
+      // Lock Name & Roll after first subject is added so student doesn't retype them
+      const lockStudent = count > 0;
+      nameInput.disabled = lockStudent;
+      rollInput.disabled = lockStudent;
+
+      addSubjectBtn.disabled = count >= 6;
+      subjectNameInput.disabled = count >= 6;
+      subjectAttInput.disabled = count >= 6;
+      saveCardBtn.disabled = count !== 6;
+
+      draftList.innerHTML = draftSubjects
+        .map(
+          (sub, idx) => `
+          <span class="chip">
+            ${sub.subjectName}: <strong>${sub.attendance}%</strong>
+            <button title="Remove" onclick="removeDraftSubject(${idx})">&times;</button>
+          </span>`
+        )
+        .join('');
+    }
+
+    window.removeDraftSubject = function (idx) {
+      draftSubjects.splice(idx, 1);
+      updateDraftUI();
+    };
+
+    addSubjectBtn.addEventListener('click', () => {
+      const sName = nameInput.value.trim();
+      const sRoll = rollInput.value.trim();
+      const subName = subjectNameInput.value.trim();
+      const subAtt = Number(subjectAttInput.value);
+
+      if (!sName || !sRoll) {
+        showToast('Enter Student Name and Roll No first.');
+        return;
+      }
+      if (!subName || subjectAttInput.value === '' || isNaN(subAtt) || subAtt < 0 || subAtt > 100) {
+        showToast('Enter a valid subject name and attendance (0–100).');
+        return;
+      }
+      if (draftSubjects.length >= 6) return;
+
+      draftSubjects.push({ subjectName: subName, attendance: subAtt });
+      subjectNameInput.value = '';
+      subjectAttInput.value = '';
+      subjectNameInput.focus();
+      updateDraftUI();
+    });
+
+    function resetDraft() {
+      draftSubjects = [];
+      nameInput.value = '';
+      rollInput.value = '';
+      subjectNameInput.value = '';
+      subjectAttInput.value = '';
+      updateDraftUI();
+      nameInput.focus();
+    }
+
+    resetDraftBtn.addEventListener('click', resetDraft);
+
+    saveCardBtn.addEventListener('click', async () => {
+      const payload = {
+        name: nameInput.value.trim(),
+        rollNo: rollInput.value.trim(),
+        subjects: draftSubjects,
+      };
+
+      try {
+        saveCardBtn.disabled = true;
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.message || 'Could not save student card.');
+          saveCardBtn.disabled = false;
+          return;
+        }
+
+        showToast('Student card saved!');
+        resetDraft();
+        fetchStudents();
+      } catch (err) {
+        showToast('Network error while saving.');
+        saveCardBtn.disabled = false;
+      }
+    });
+
+    window.deleteStudent = async function (id) {
+      if (!confirm('Delete this student card?')) return;
+      try {
+        const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Failed to delete');
+        showToast('Student card deleted.');
+        fetchStudents();
+      } catch (err) {
+        showToast('Could not delete student card.');
+      }
+    };
+
+    function renderStudents(list) {
+      const validList = list.filter((s) => Array.isArray(s.subjects) && s.subjects.length > 0);
+
+      // Update stats
+      document.getElementById('statStudents').textContent = validList.length;
+      if (validList.length === 0) {
+        document.getElementById('statAvg').textContent = '0%';
+        document.getElementById('statLow').textContent = '0';
+        cardsGrid.innerHTML = `<div class="empty-state">No student cards yet. Add a student and 6 subjects above!</div>`;
+        return;
+      }
+
+      let totalAvgSum = 0;
+      let below75Count = 0;
+
+      const cardsHTML = validList
+        .map((student) => {
+          const avg = Math.round(
+            student.subjects.reduce((sum, s) => sum + Number(s.attendance), 0) / student.subjects.length
+          );
+          totalAvgSum += avg;
+          if (avg < 75) below75Count++;
+          const st = getStatusClass(avg);
+
+          const subjectsHTML = student.subjects
+            .map((sub) => {
+              const subSt = getStatusClass(sub.attendance);
+              return `
+                <div class="subject-row">
+                  <div class="subject-top">
+                    <span>${sub.subjectName}</span>
+                    <span style="color:${subSt.color};">${sub.attendance}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${sub.attendance}%; background:${subSt.color};"></div>
+                  </div>
+                </div>`;
+            })
+            .join('');
+
+          return `
+            <article class="student-card">
+              <div>
+                <div class="card-header">
+                  <div>
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-roll">Roll No: ${student.rollNo}</div>
+                  </div>
+                  <span class="avg-pill ${st.pill}">Avg: ${avg}%</span>
+                </div>
+                ${subjectsHTML}
+              </div>
+              <div class="card-footer">
+                <button class="btn btn-danger" onclick="deleteStudent('${student._id}')">Delete Card</button>
+              </div>
+            </article>`;
+        })
+        .join('');
+
+      document.getElementById('statAvg').textContent = `${Math.round(totalAvgSum / validList.length)}%`;
+      document.getElementById('statLow').textContent = below75Count;
+      cardsGrid.innerHTML = cardsHTML;
+    }
+
+    async function fetchStudents() {
+      try {
+        const res = await fetch(API_URL);
+        allStudents = await res.json();
+        applySearch();
+      } catch (err) {
+        cardsGrid.innerHTML = `<div class="empty-state">Error loading data from backend.</div>`;
+      }
+    }
+
+    function applySearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allStudents.filter(
+        (s) =>
+          (s.name || '').toLowerCase().includes(q) ||
+          (s.rollNo || '').toLowerCase().includes(q)
+      );
+      renderStudents(filtered);
+    }
+
+    searchInput.addEventListener('input', applySearch);
+
+    updateDraftUI();
+    fetchStudents();
+  </script>
+</body>
+</html>
